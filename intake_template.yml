@@ -1,0 +1,257 @@
+# ============================================================
+# Text-to-SQL ドキュメント生成エージェント インテークフォーム
+# ============================================================
+#
+# 使い方:
+#   1. エージェントが Phase 1（DB自動探索）を実行し、
+#      自動入力できる項目を埋めた上でこのファイルを出力します
+#   2. `[要記入]` タグが付いた項目を人間が記入してください
+#   3. `[自動生成: 要確認]` タグが付いた項目を確認・修正してください
+#   4. 記入完了後、エージェントに渡すとドキュメントを生成します
+#
+# フィールドの凡例:
+#   [自動生成: 確認済み] - DBから取得。基本的に正確なので確認のみ
+#   [自動生成: 要確認]   - LLMが推定。誤りやすいので必ず確認
+#   [要記入]             - 人間が記入しないと空欄のまま生成される
+# ============================================================
+
+# ----------------------------------------------------------
+# セクション 1: 接続情報
+# ----------------------------------------------------------
+connection:
+  dialect: postgresql          # [自動生成: 確認済み] postgresql / mysql / bigquery / snowflake
+  database_name: ""            # [自動生成: 確認済み]
+  schema_name: "public"        # [自動生成: 確認済み] 対象スキーマ名
+  description: "[要記入]"      # このDBが何のシステムか（例: "ECサイトの受注・顧客・商品管理DB"）
+  primary_timezone: "UTC"      # [要記入] データの保存タイムゾーン（UTC / Asia/Tokyo など）
+
+# ----------------------------------------------------------
+# セクション 2: 対象テーブル
+# ----------------------------------------------------------
+# エージェントが INFORMATION_SCHEMA から自動入力します。
+# 除外したいテーブル、ドメイン割り当て、説明を確認・記入してください。
+
+tables:
+  # ---- 自動生成サンプル（エージェントが全テーブル分を生成） ----
+  - name: "orders"
+    status: "active"                    # [要記入] active / deprecated / internal-only
+    domain: "[自動生成: 要確認]"         # エージェントがFK構造と命名から推定
+    # 推定根拠: "order_items, returns からの被参照が多い中心テーブルと推定"
+    description: "[自動生成: 要確認]"   # LLMがカラム名とサンプルから生成
+    # 生成された説明: "顧客の購入注文を管理するテーブル。statusで進捗追跡、total_amountは税込金額"
+    exclude: false                       # [要記入] true にすると生成対象から除外
+
+  - name: "order_items"
+    status: "active"
+    domain: "[自動生成: 要確認]"
+    description: "[自動生成: 要確認]"
+    exclude: false
+
+  - name: "customers"
+    status: "active"
+    domain: "[自動生成: 要確認]"
+    description: "[自動生成: 要確認]"
+    exclude: false
+
+  - name: "tmp_migration_log"
+    status: "[要記入]"                  # ← このようなテーブルはactiveかdeprecatedか？
+    domain: "[要記入]"
+    description: "[要記入]"
+    exclude: true                        # 除外推奨（エージェントが命名から推定）
+
+# ----------------------------------------------------------
+# セクション 3: ドメイン定義
+# ----------------------------------------------------------
+# エージェントがFK構造と命名規則からドメインを推定します。
+# ドメイン境界が組織・業務に合っているか確認してください。
+
+domains:
+  # ---- 自動生成サンプル ----
+  - name: "注文"
+    tables_inferred: ["orders", "order_items", "returns"]  # [自動生成: 要確認]
+    tables_actual: "[要記入]"                              # 実際のテーブルリスト（不要なら削除）
+    description: "[要記入]"  # 例: "購入注文の受付から配送・返品まで"
+
+  - name: "顧客"
+    tables_inferred: ["customers", "addresses"]
+    tables_actual: "[要記入]"
+    description: "[要記入]"
+
+  - name: "商品"
+    tables_inferred: ["products", "categories"]
+    tables_actual: "[要記入]"
+    description: "[要記入]"
+
+  # ---- 追加ドメイン（エージェントが推定できなかった場合に手動追加） ----
+  # - name: "マーケティング"
+  #   tables_actual: ["promotions", "promotion_usage", "campaigns"]
+  #   description: "キャンペーン・クーポンの管理"
+
+# ----------------------------------------------------------
+# セクション 4: カラム補足情報
+# ----------------------------------------------------------
+# DBスキーマだけでは読み取れない情報を記入します。
+# エージェントが「要確認」とマークした項目が自動でリストされます。
+
+column_overrides:
+  # ---- コード値マッピング（最優先で記入） ----
+  # エージェントが低カーディナリティカラムを自動検出してリストします
+  enum_mappings:
+    - table: "orders"
+      column: "status"
+      auto_detected_values: ["1", "2", "3", "4", "5"]  # [自動生成: 確認済み]
+      label_mapping:                                      # [要記入] ← これが最重要
+        "1": "pending（注文受付）"
+        "2": "processing（処理中）"
+        "3": "shipped（発送済）"
+        "4": "delivered（配達完了）"
+        "5": "cancelled（キャンセル）"
+
+    - table: "customers"
+      column: "tier"
+      auto_detected_values: ["basic", "silver", "gold", "platinum"]  # [自動生成: 確認済み]
+      label_mapping:              # 値が意味を持つ文字列の場合は確認のみ
+        "basic": "基本会員"
+        "silver": "シルバー会員（確認）"
+        "gold": "ゴールド会員（確認）"
+        "platinum": "プラチナ会員（確認）"
+
+    # ---- エージェントが自動検出した要確認項目 ----
+    - table: "products"
+      column: "status_cd"
+      auto_detected_values: ["A", "D", "S"]   # [自動生成: 確認済み]
+      label_mapping: "[要記入]"                # ← 意味不明なコード値。記入が必要
+      # エージェントコメント: "status_cdはA/D/Sの3値ですが意味が不明です。記入してください"
+
+  # ---- 曖昧なカラム名（エージェントが自動フラグ） ----
+  # 意味が自明でないカラムについて補足説明を記入します
+  ambiguous_columns:
+    - table: "orders"
+      column: "amount"
+      agent_question: "tax_amountとtotal_amountも存在します。このamountは税前・税後どちらですか？"
+      clarification: "[要記入]"
+
+    - table: "customers"
+      column: "score"
+      agent_question: "scoreカラムの意味と計算方法が不明です。何のスコアですか？"
+      clarification: "[要記入]"
+
+  # ---- パーティション・インデックス注意事項 ----
+  partition_rules:
+    - table: "orders"
+      column: "dt"
+      auto_detected: true            # [自動生成: 確認済み] pg_indexesから検出
+      rule: "[要記入]"               # 例: "YYYYMMDD形式。全クエリにWHERE dt >= '...' を含めること"
+
+# ----------------------------------------------------------
+# セクション 5: ビジネス指標定義
+# ----------------------------------------------------------
+# スキーマからは読み取れない業務上の計算ルールを記入します。
+# エージェントはここを自動生成できないため、全て [要記入] です。
+
+business_metrics:
+  # ---- テンプレート（コピーして追加） ----
+  - name: "売上（Revenue）"
+    sql_definition: "[要記入]"   # 例: "SUM(orders.total_amount) WHERE status IN ('delivered','shipped')"
+    excluded_statuses: "[要記入]"  # 例: "cancelled, pending は含めない"
+    notes: ""
+
+  - name: "アクティブ顧客"
+    sql_definition: "[要記入]"   # 例: "過去90日以内にstatus='delivered'の注文がある顧客"
+    notes: ""
+
+  - name: "平均注文額（AOV）"
+    sql_definition: "[要記入]"
+    notes: ""
+
+  # 追加したい指標があれば以下のフォーマットで追記
+  # - name: ""
+  #   sql_definition: ""
+  #   notes: ""
+
+# ----------------------------------------------------------
+# セクション 6: 同義語・用語マッピング
+# ----------------------------------------------------------
+# ユーザーが使う言葉とDBのテーブル・カラムの対応関係を記入します。
+
+synonyms:
+  # ---- 自動生成候補（類似カラム名から推定） ----
+  - user_term: "お客様 / ユーザー / 会員"
+    maps_to: "customersテーブル"
+    confidence: "high"            # [自動生成: 確認済み]
+
+  - user_term: "購入 / 取引"
+    maps_to: "ordersテーブル"
+    confidence: "high"            # [自動生成: 確認済み]
+
+  # ---- 要記入項目 ----
+  - user_term: "[要記入]"         # 社内でよく使う業界固有の言葉を追加
+    maps_to: "[要記入]"
+    confidence: "human"
+
+  # 例:
+  # - user_term: "リード / 案件"
+  #   maps_to: "leadsテーブル、またはopportunities.stage = 'new'"
+  #   confidence: "human"
+
+# ----------------------------------------------------------
+# セクション 7: 日付・カレンダールール
+# ----------------------------------------------------------
+calendar_rules:
+  fiscal_year_start_month: "[要記入]"   # 例: 4（4月始まり）、1（1月始まり）
+  week_start_day: "[要記入]"            # 例: "monday" / "sunday"
+  date_filter_convention: "[要記入]"    # 例: "order_date を日付フィルタに使う（order_tsではなく）"
+  relative_date_terms:
+    "直近 / 最近": "[要記入]"           # 例: "過去7日間"
+    "先月": "[要記入]"                  # 例: "前月の1日〜末日"
+    "今月": "[要記入]"                  # 例: "当月1日〜本日"
+    "YTD": "[要記入]"                   # 例: "当年1月1日〜本日 または 会計年度開始〜本日"
+
+# ----------------------------------------------------------
+# セクション 8: データ品質の既知の問題
+# ----------------------------------------------------------
+# スキーマや統計からは見えないデータ品質の注意事項を記入します。
+
+data_quality_notes:
+  - "[要記入]"  # 例: "2020年以前のordersはtax_amountがNULL（0として扱う）"
+  - "[要記入]"  # 例: "channel='API'はB2B卸売注文。消費者分析では除外推奨"
+  - "[要記入]"  # 例: "一部顧客はregionがNULL（旧システムからの移行データ）"
+
+# ----------------------------------------------------------
+# セクション 9: 代表的な質問例
+# ----------------------------------------------------------
+# アナリストが実際に聞く質問を記入します（SQLは不要）。
+# エージェントはこれを基にクエリ例を生成し、実行して検証します。
+
+example_questions:
+  # ---- 自動生成候補（pg_stat_statementsから推定） ----
+  - question: "[自動生成: 要確認] 月次の注文数と売上の推移を見たい"
+    source: "query_log"
+    difficulty_estimate: "easy"
+
+  - question: "[自動生成: 要確認] 顧客ランク別の平均注文額は？"
+    source: "query_log"
+    difficulty_estimate: "medium"
+
+  # ---- 要記入項目（ビジネスが実際に聞く質問） ----
+  - question: "[要記入]"
+    source: "human"
+    difficulty_hint: ""   # easy / medium / hard
+
+  - question: "[要記入]"
+    source: "human"
+    difficulty_hint: ""
+
+  # 目標: 20〜50件。最低でも10件あると品質が大幅に向上します。
+
+# ----------------------------------------------------------
+# セクション 10: 外部アーティファクト（あれば）
+# ----------------------------------------------------------
+# エージェントが取り込める既存ドキュメントのパスを指定します。
+
+existing_artifacts:
+  dbt_project_dir: ""          # 例: "./dbt_project/"（schema.ymlを自動で読み込み）
+  looker_project_dir: ""       # 例: "./looker/"（LookMLのexplore/measureを取り込み）
+  query_log_file: ""           # 例: "./logs/pg_stat_statements_export.csv"
+  existing_data_dict: ""       # 例: "./docs/data_dictionary.xlsx"（あれば）
+  confluence_export: ""        # 例: "./docs/confluence_export.html"（あれば）

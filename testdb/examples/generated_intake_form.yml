@@ -1,0 +1,743 @@
+# ============================================================
+# Text-to-SQL ドキュメント生成エージェント インテークフォーム
+# 自動生成日時: 2026-02-25 00:14
+# 対象DB: ecommerce_test
+# ============================================================
+#
+# [自動生成: 確認済み] DBから機械的に取得。基本的に正確
+# [自動生成: 要確認]   LLMが推定。誤りやすいので必ず確認
+# [要記入]             人間が記入しないと空欄になる
+#
+
+# ----------------------------------------------------------
+# セクション 1: 接続情報
+# ----------------------------------------------------------
+connection:
+  dialect: duckdb            # [自動生成: 確認済み]
+  database_name: ecommerce_test
+  description: "[要記入]"    # このDBが何のシステムか
+  primary_timezone: "[要記入]"  # UTC / Asia/Tokyo
+
+# ----------------------------------------------------------
+# セクション 2: 対象テーブル
+# ----------------------------------------------------------
+tables:
+  - name: "campaigns"
+    row_count: 5                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "マーケティング"                  # [自動生成: 要確認]
+    description: "（LLM推定）campaignsテーブル。要確認"
+    exclude: false
+    primary_key: ["campaign_id"]
+
+  - name: "carriers"
+    row_count: 4                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "配送"                  # [自動生成: 確認済み]
+    description: "運送会社マスタ"
+    exclude: false
+    primary_key: ["carrier_id"]
+
+  - name: "categories"
+    row_count: 12                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "不明"                  # [自動生成: 確認済み]
+    description: "商品カテゴリ（親子構造で階層管理）"
+    exclude: false
+    primary_key: ["category_id"]
+
+  - name: "coupon_usage"
+    row_count: 6                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "マーケティング"                  # [自動生成: 確認済み]
+    description: "クーポン使用履歴"
+    exclude: false
+    primary_key: ["usage_id"]
+
+  - name: "coupons"
+    row_count: 5                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "マーケティング"                  # [自動生成: 確認済み]
+    description: "クーポン定義"
+    exclude: false
+    primary_key: ["coupon_id"]
+
+  - name: "cust_master_old"
+    row_count: 3                  # [自動生成: 確認済み]
+    status: "deprecated_candidate"  # [要記入] active / deprecated / internal-only
+    domain: "顧客"                  # [自動生成: 要確認]
+    description: "（LLM推定）cust_master_oldテーブル。要確認"
+    exclude: true  # 廃止候補（命名規則から推定）
+    primary_key: ["cust_no"]
+
+  - name: "customer_addresses"
+    row_count: 6                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "顧客"                  # [自動生成: 確認済み]
+    description: "顧客の配送先・請求先住所"
+    exclude: false
+    primary_key: ["address_id"]
+
+  - name: "customer_segments"
+    row_count: 4                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "顧客"                  # [自動生成: 確認済み]
+    description: "顧客セグメント定義（マーケティング分類）"
+    exclude: false
+    primary_key: ["segment_id"]
+
+  - name: "customers"
+    row_count: 10                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "顧客"                  # [自動生成: 確認済み]
+    description: "顧客アカウント情報"
+    exclude: false
+    primary_key: ["customer_id"]
+
+  - name: "delivery_failures"
+    row_count: 0                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "配送"                  # [自動生成: 確認済み]
+    description: "配送失敗・再配送記録"
+    exclude: false
+    primary_key: ["failure_id"]
+
+  - name: "inventory"
+    row_count: 14                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "在庫"                  # [自動生成: 確認済み]
+    description: "在庫スナップショット（日次）。最新は snapshot_date = CURRENT_DATE"
+    exclude: false
+    primary_key: ["inventory_id"]
+
+  - name: "inventory_transactions"
+    row_count: 0                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "在庫"                  # [自動生成: 確認済み]
+    description: "在庫変動トランザクション"
+    exclude: false
+    primary_key: ["txn_id"]
+
+  - name: "order_events"
+    row_count: 0                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "注文"                  # [自動生成: 確認済み]
+    description: "Webhookイベントログ。分析用途では使用非推奨（high cardinality）"
+    exclude: false
+    primary_key: ["event_id"]
+
+  - name: "order_items"
+    row_count: 35                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "注文"                  # [自動生成: 確認済み]
+    description: "注文明細。1注文に複数行"
+    exclude: false
+    primary_key: ["item_id"]
+
+  - name: "order_status_history"
+    row_count: 7                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "注文"                  # [自動生成: 確認済み]
+    description: "注文ステータスの変更履歴"
+    exclude: false
+    primary_key: ["history_id"]
+
+  - name: "orders"
+    row_count: 30                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "注文"                  # [自動生成: 確認済み]
+    description: "購入注文。チェックアウト完了時に作成"
+    exclude: false
+    primary_key: ["order_id"]
+
+  - name: "product_tag_map"
+    row_count: 11                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "商品"                  # [自動生成: 確認済み]
+    description: "商品とタグの中間テーブル"
+    exclude: false
+    primary_key: ["product_id", "tag_id"]
+
+  - name: "product_tags"
+    row_count: 5                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "商品"                  # [自動生成: 要確認]
+    description: "（LLM推定）product_tagsテーブル。要確認"
+    exclude: false
+    primary_key: ["tag_id"]
+
+  - name: "product_variants"
+    row_count: 15                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "商品"                  # [自動生成: 確認済み]
+    description: "商品バリエーション（色・サイズなど）"
+    exclude: false
+    primary_key: ["variant_id"]
+
+  - name: "products"
+    row_count: 12                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "商品"                  # [自動生成: 確認済み]
+    description: "商品マスタ"
+    exclude: false
+    primary_key: ["product_id"]
+
+  - name: "return_items"
+    row_count: 3                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "注文"                  # [自動生成: 要確認]
+    description: "（LLM推定）return_itemsテーブル。要確認"
+    exclude: false
+    primary_key: ["return_id", "item_id"]
+
+  - name: "returns"
+    row_count: 4                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "注文"                  # [自動生成: 確認済み]
+    description: "返品・返金リクエスト"
+    exclude: false
+    primary_key: ["return_id"]
+
+  - name: "reviews"
+    row_count: 9                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "レビュー"                  # [自動生成: 確認済み]
+    description: "商品レビュー（表示前にmod_statusで承認フロー）"
+    exclude: false
+    primary_key: ["review_id"]
+
+  - name: "segment_members"
+    row_count: 8                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "顧客"                  # [自動生成: 確認済み]
+    description: "セグメントと顧客の中間テーブル"
+    exclude: false
+    primary_key: ["segment_id", "customer_id"]
+
+  - name: "shipments"
+    row_count: 8                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "配送"                  # [自動生成: 確認済み]
+    description: "出荷情報。1注文に複数荷口が発生する場合あり"
+    exclude: false
+    primary_key: ["shipment_id"]
+
+  - name: "staff"
+    row_count: 4                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "スタッフ"                  # [自動生成: 確認済み]
+    description: "スタッフマスタ（顧客対応・在庫管理）"
+    exclude: false
+    primary_key: ["staff_id"]
+
+  - name: "warehouses"
+    row_count: 4                  # [自動生成: 確認済み]
+    status: "active"  # [要記入] active / deprecated / internal-only
+    domain: "在庫"                  # [自動生成: 確認済み]
+    description: "倉庫マスタ"
+    exclude: false
+    primary_key: ["warehouse_id"]
+
+# ----------------------------------------------------------
+# セクション 3: ドメイン定義
+# ----------------------------------------------------------
+# [自動生成: 要確認] 命名規則から推定。実際の組織構造に合わせて修正してください
+domains:
+  - name: "スタッフ"
+    tables_inferred: ["staff"]  # [自動生成: 要確認]
+    tables_actual: "[要記入]"   # 実際のリストをここに（不要なら削除）
+    description: "[要記入]"
+
+  - name: "マーケティング"
+    tables_inferred: ["campaigns", "coupon_usage", "coupons"]  # [自動生成: 要確認]
+    tables_actual: "[要記入]"   # 実際のリストをここに（不要なら削除）
+    description: "[要記入]"
+
+  - name: "レビュー"
+    tables_inferred: ["reviews"]  # [自動生成: 要確認]
+    tables_actual: "[要記入]"   # 実際のリストをここに（不要なら削除）
+    description: "[要記入]"
+
+  - name: "不明"
+    tables_inferred: ["categories"]  # [自動生成: 要確認]
+    tables_actual: "[要記入]"   # 実際のリストをここに（不要なら削除）
+    description: "[要記入]"
+
+  - name: "商品"
+    tables_inferred: ["product_tag_map", "product_tags", "product_variants", "products"]  # [自動生成: 要確認]
+    tables_actual: "[要記入]"   # 実際のリストをここに（不要なら削除）
+    description: "[要記入]"
+
+  - name: "在庫"
+    tables_inferred: ["inventory", "inventory_transactions", "warehouses"]  # [自動生成: 要確認]
+    tables_actual: "[要記入]"   # 実際のリストをここに（不要なら削除）
+    description: "[要記入]"
+
+  - name: "注文"
+    tables_inferred: ["order_events", "order_items", "order_status_history", "orders", "return_items", "returns"]  # [自動生成: 要確認]
+    tables_actual: "[要記入]"   # 実際のリストをここに（不要なら削除）
+    description: "[要記入]"
+
+  - name: "配送"
+    tables_inferred: ["carriers", "delivery_failures", "shipments"]  # [自動生成: 要確認]
+    tables_actual: "[要記入]"   # 実際のリストをここに（不要なら削除）
+    description: "[要記入]"
+
+  - name: "顧客"
+    tables_inferred: ["cust_master_old", "customer_addresses", "customer_segments", "customers", "segment_members"]  # [自動生成: 要確認]
+    tables_actual: "[要記入]"   # 実際のリストをここに（不要なら削除）
+    description: "[要記入]"
+
+# ----------------------------------------------------------
+# セクション 4: FK関係（参照のみ、修正不要）
+# ----------------------------------------------------------
+# [自動生成: 確認済み]
+foreign_keys:
+  - "categories.parent_id -> categories.category_id"
+  - "coupon_usage.order_id -> orders.order_id"
+  - "coupon_usage.coupon_id -> coupons.coupon_id"
+  - "coupon_usage.customer_id -> customers.customer_id"
+  - "coupons.campaign_id -> campaigns.campaign_id"
+  - "customer_addresses.customer_id -> customers.customer_id"
+  - "delivery_failures.shipment_id -> shipments.shipment_id"
+  - "inventory.warehouse_id -> warehouses.warehouse_id"
+  - "inventory.variant_id -> product_variants.variant_id"
+  - "inventory_transactions.variant_id -> product_variants.variant_id"
+  - "inventory_transactions.warehouse_id -> warehouses.warehouse_id"
+  - "order_items.variant_id -> product_variants.variant_id"
+  - "order_items.order_id -> orders.order_id"
+  - "order_status_history.order_id -> orders.order_id"
+  - "orders.customer_id -> customers.customer_id"
+  - "product_tag_map.tag_id -> product_tags.tag_id"
+  - "product_tag_map.product_id -> products.product_id"
+  - "product_variants.product_id -> products.product_id"
+  - "products.category_id -> categories.category_id"
+  - "return_items.return_id -> returns.return_id"
+  - "return_items.item_id -> order_items.item_id"
+  - "returns.order_id -> orders.order_id"
+  - "reviews.order_id -> orders.order_id"
+  - "reviews.product_id -> products.product_id"
+  - "reviews.customer_id -> customers.customer_id"
+  - "segment_members.customer_id -> customers.customer_id"
+  - "segment_members.segment_id -> customer_segments.segment_id"
+  - "shipments.order_id -> orders.order_id"
+  - "shipments.carrier_id -> carriers.carrier_id"
+
+# ----------------------------------------------------------
+# セクション 5: コード値マッピング（最優先で記入）
+# ----------------------------------------------------------
+# エージェントが低カーディナリティカラムを自動検出しました。
+# 意味不明なコード値には label_mapping を記入してください。
+column_overrides:
+  enum_mappings:
+    - table: "campaigns"
+      column: "campaign_name"
+      type: "VARCHAR"
+      auto_detected_values: ["2024\u590f\u30bb\u30fc\u30eb", "SNS\u9650\u5b9a\u30af\u30fc\u30dd\u30f3", "\u30d7\u30c3\u30b7\u30e5\u901a\u77e5\u79cb\u30ad\u30e3\u30f3\u30da\u30fc\u30f3", "\u5e74\u672b\u30bb\u30fc\u30eb2024", "\u65b0\u898f\u4f1a\u54e1\u6b53\u8fce\u30e1\u30fc\u30eb"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "campaigns"
+      column: "campaign_type"
+      type: "VARCHAR"
+      auto_detected_values: ["B", "E", "P", "S"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "campaigns"
+      column: "is_active"
+      type: "BOOLEAN"
+      auto_detected_values: ["False", "True"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "carriers"
+      column: "carrier_name"
+      type: "VARCHAR"
+      auto_detected_values: ["Amazon Logistics", "\u30e4\u30de\u30c8\u904b\u8f38", "\u4f50\u5ddd\u6025\u4fbf", "\u65e5\u672c\u90f5\u4fbf"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "carriers"
+      column: "carrier_code"
+      type: "VARCHAR"
+      auto_detected_values: ["AMZ_LOG", "JP_POST", "SAGAWA", "YAMATO"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "categories"
+      column: "category_name"
+      type: "VARCHAR"
+      auto_detected_values: ["PC\u30fb\u30bf\u30d6\u30ec\u30c3\u30c8", "\u30a2\u30a6\u30c8\u30c9\u30a2", "\u30b9\u30ca\u30c3\u30af", "\u30b9\u30dd\u30fc\u30c4", "\u30b9\u30de\u30fc\u30c8\u30d5\u30a9\u30f3", "\u30d5\u30a1\u30c3\u30b7\u30e7\u30f3", "\u30d5\u30a3\u30c3\u30c8\u30cd\u30b9", "\u30e1\u30f3\u30ba\u670d", "\u30ec\u30c7\u30a3\u30fc\u30b9\u670d", "\u5bb6\u96fb", "\u98df\u54c1\u30fb\u98f2\u6599", "\u98f2\u6599"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "coupons"
+      column: "coupon_code"
+      type: "VARCHAR"
+      auto_detected_values: ["FREESHIP", "SNS300", "SUMMER10", "WELCOME500", "YEAR10"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "coupons"
+      column: "discount_type"
+      type: "SMALLINT"
+      auto_detected_values: ["1", "2", "3"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "coupons"
+      column: "is_active"
+      type: "BOOLEAN"
+      auto_detected_values: ["False", "True"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "cust_master_old"
+      column: "cust_no"
+      type: "VARCHAR"
+      auto_detected_values: ["C0001", "C0002", "C0003"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "cust_master_old"
+      column: "cust_nm"
+      type: "VARCHAR"
+      auto_detected_values: ["\u5c71\u672c\u4e00\u90ce", "\u7530\u4e2d\u592a\u90ce", "\u9234\u6728\u82b1\u5b50"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "cust_master_old"
+      column: "flg"
+      type: "VARCHAR"
+      auto_detected_values: ["N", "Y"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customer_addresses"
+      column: "addr_type"
+      type: "SMALLINT"
+      auto_detected_values: ["1", "2", "3"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customer_addresses"
+      column: "postal_code"
+      type: "VARCHAR"
+      auto_detected_values: ["060-0001", "135-0016", "460-0001", "530-0001", "810-0001"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customer_addresses"
+      column: "prefecture"
+      type: "VARCHAR"
+      auto_detected_values: ["\u5317\u6d77\u9053", "\u5927\u962a\u5e9c", "\u611b\u77e5\u770c", "\u6771\u4eac\u90fd", "\u798f\u5ca1\u770c"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customer_addresses"
+      column: "city"
+      type: "VARCHAR"
+      auto_detected_values: ["\u540d\u53e4\u5c4b\u5e02\u4e2d\u533a", "\u5927\u962a\u5e02\u5317\u533a", "\u672d\u5e4c\u5e02\u4e2d\u592e\u533a", "\u6c5f\u6771\u533a", "\u798f\u5ca1\u5e02\u4e2d\u592e\u533a"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customer_addresses"
+      column: "address_line1"
+      type: "VARCHAR"
+      auto_detected_values: ["\u53171\u897f1", "\u5929\u795e1-1", "\u6771\u967d1-1-1", "\u6771\u967d2-2-2", "\u68041-1", "\u6885\u75301-1"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customer_addresses"
+      column: "is_default"
+      type: "BOOLEAN"
+      auto_detected_values: ["False", "True"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customer_segments"
+      column: "segment_name"
+      type: "VARCHAR"
+      auto_detected_values: ["\u4f11\u7720\u9867\u5ba2", "\u65b0\u898f\u9867\u5ba2", "\u9ad8LTV\u9867\u5ba2", "\u9ad8\u983b\u5ea6\u8cfc\u8cb7\u5c64"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customer_segments"
+      column: "description"
+      type: "VARCHAR"
+      auto_detected_values: ["90\u301c180\u65e5\u9593\u8cfc\u5165\u306a\u3057", "LTV 10\u4e07\u5186\u4ee5\u4e0a", "\u767b\u933230\u65e5\u4ee5\u5185", "\u904e\u53bb90\u65e5\u306b3\u56de\u4ee5\u4e0a\u8cfc\u5165"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customers"
+      column: "email"
+      type: "VARCHAR"
+      auto_detected_values: ["ito@example.com", "kato@example.com", "kobayashi@example.com", "nakamura@example.com", "sato@example.com", "suzuki@example.com", "tanaka@example.com", "watanabe@example.com", "yamamoto@example.com", "yoshida@example.com"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customers"
+      column: "first_name"
+      type: "VARCHAR"
+      auto_detected_values: ["\u4e00\u90ce", "\u5065\u4e8c", "\u592a\u90ce", "\u660e\u5b50", "\u7d14\u5b50", "\u7f8e\u54b2", "\u82b1\u5b50", "\u88d5\u5b50", "\u8aa0", "\u9686"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customers"
+      column: "last_name"
+      type: "VARCHAR"
+      auto_detected_values: ["\u4e2d\u6751", "\u4f0a\u85e4", "\u4f50\u85e4", "\u52a0\u85e4", "\u5409\u7530", "\u5c0f\u6797", "\u5c71\u672c", "\u6e21\u8fba", "\u7530\u4e2d", "\u9234\u6728"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "customers"
+      column: "tier_cd"
+      type: "SMALLINT"
+      auto_detected_values: ["1", "2", "3", "4"]  # [自動生成: 確認済み]
+      # コメント: 会員ランク: 1=basic, 2=silver, 3=gold, 4=platinum
+      label_mapping: "確認済み（コメントより）"  # [自動生成: 確認済み] コメントあり
+
+    - table: "customers"
+      column: "is_active"
+      type: "BOOLEAN"
+      auto_detected_values: ["False", "True"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "order_status_history"
+      column: "from_status"
+      type: "SMALLINT"
+      auto_detected_values: ["1", "2", "3", "4"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "order_status_history"
+      column: "to_status"
+      type: "SMALLINT"
+      auto_detected_values: ["1", "2", "3", "4", "5", "6"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "orders"
+      column: "status"
+      type: "SMALLINT"
+      auto_detected_values: ["1", "2", "3", "4", "5", "6"]  # [自動生成: 確認済み]
+      # コメント: 注文ステータス: 1=pending, 2=confirmed, 3=processing, 4=shipped, 5=delivered, 6=cancelled
+      label_mapping: "確認済み（コメントより）"  # [自動生成: 確認済み] コメントあり
+
+    - table: "orders"
+      column: "coupon_code"
+      type: "VARCHAR"
+      auto_detected_values: ["SUMMER10", "WELCOME500", "YEAR10"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "orders"
+      column: "channel"
+      type: "VARCHAR"
+      auto_detected_values: ["ANDROID", "API", "IOS", "WEB"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "product_tags"
+      column: "tag_name"
+      type: "VARCHAR"
+      auto_detected_values: ["bestseller", "eco_friendly", "limited", "new_arrival", "sale"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "product_variants"
+      column: "variant_name"
+      type: "VARCHAR"
+      auto_detected_values: ["1000\u5186\u5206", "28\u30a4\u30f3\u30c1", "3000\u5186\u5206", "30\u30a4\u30f3\u30c1", "\u30aa\u30ea\u30fc\u30d6", "\u30af\u30ea\u30a2", "\u30c1\u30e7\u30b3/24\u672c", "\u30c6\u30f3\u30ad\u30fc\u30ec\u30b9", "\u30d1\u30fc\u30d7\u30eb", "\u30d6\u30e9\u30c3\u30af", "\u30d6\u30eb\u30fc/M\u30b5\u30a4\u30ba", "\u30df\u30c7\u30a3\u30a2\u30e0", "\u767d/M\u30b5\u30a4\u30ba", "\u767d/S\u30b5\u30a4\u30ba", "\u9ed2/M\u30b5\u30a4\u30ba"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "product_variants"
+      column: "barcode"
+      type: "VARCHAR"
+      auto_detected_values: ["BAR-001-BM", "BAR-001-WM", "BAR-001-WS", "BAR-002-28", "BAR-002-30", "BAR-003-BM", "BAR-004-CL", "BAR-005-BK", "BAR-006-TK", "BAR-007-MD", "BAR-008-CH", "BAR-009-OL", "BAR-010-PU", "BAR-012-1K", "BAR-012-3K"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "products"
+      column: "sku"
+      type: "VARCHAR"
+      auto_detected_values: ["SKU-001", "SKU-002", "SKU-003", "SKU-004", "SKU-005", "SKU-006", "SKU-007", "SKU-008", "SKU-009", "SKU-010", "SKU-011", "SKU-012"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "products"
+      column: "product_name"
+      type: "VARCHAR"
+      auto_detected_values: ["iPhone 15\u30b1\u30fc\u30b9", "\u30b2\u30fc\u30df\u30f3\u30b0\u30ad\u30fc\u30dc\u30fc\u30c9MX", "\u30b9\u30ea\u30e0\u30d5\u30a3\u30c3\u30c8\u30b8\u30fc\u30f3\u30ba", "\u30c7\u30b8\u30bf\u30eb\u30ae\u30d5\u30c8\u30ab\u30fc\u30c9", "\u30d5\u30ed\u30fc\u30e9\u30eb\u30ef\u30f3\u30d4\u30fc\u30b9", "\u30d7\u30ec\u30df\u30a2\u30e0\u30b3\u30c3\u30c8\u30f3T\u30b7\u30e3\u30c4", "\u30d7\u30ec\u30df\u30a2\u30e0\u30b3\u30fc\u30d2\u30fc\u8c46 250g", "\u30d7\u30ed\u30c6\u30a4\u30f3\u30d0\u30fc 24\u672c\u30bb\u30c3\u30c8", "\u30e8\u30ac\u30de\u30c3\u30c8 6mm", "\u30ef\u30a4\u30e4\u30ec\u30b9\u30a4\u30e4\u30db\u30f3ProX", "\u65e7\u578b\u30b9\u30de\u30fc\u30c8\u30a6\u30a9\u30c3\u30c1 v1", "\u767b\u5c71\u30d0\u30c3\u30af\u30d1\u30c3\u30af 45L"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "products"
+      column: "prd_status"
+      type: "SMALLINT"
+      auto_detected_values: ["1", "2"]  # [自動生成: 確認済み]
+      # コメント: 商品ステータス: 0=draft, 1=active, 2=discontinued, 3=archived
+      label_mapping: "確認済み（コメントより）"  # [自動生成: 確認済み] コメントあり
+
+    - table: "products"
+      column: "description"
+      type: "VARCHAR"
+      auto_detected_values: ["\u203b\u5f8c\u7d99\u6a5f\u3042\u308a", "\u30a8\u30c1\u30aa\u30d4\u30a2\u7523\u30b7\u30f3\u30b0\u30eb\u30aa\u30ea\u30b8\u30f3", "\u30b9\u30c8\u30ec\u30c3\u30c1\u30c7\u30cb\u30e0\u7d20\u6750", "\u30c1\u30e7\u30b3\u30ec\u30fc\u30c8\u5473", "\u30ce\u30a4\u30ba\u30ad\u30e3\u30f3\u30bb\u30ea\u30f3\u30b0\u5bfe\u5fdc", "\u30dd\u30ea\u30ab\u30fc\u30dc\u30cd\u30fc\u30c8\u88fd", "\u30e1\u30ab\u30cb\u30ab\u30eb\u30b9\u30a4\u30c3\u30c1", "\u30e1\u30fc\u30eb\u9001\u4ed8", "\u6625\u590f\u30b7\u30fc\u30ba\u30f3\u5411\u3051", "\u6ed1\u308a\u6b62\u3081\u52a0\u5de5", "\u9632\u6c34\u7d20\u6750\u30fb\u8efd\u91cf\u8a2d\u8a08", "\u9ad8\u54c1\u8cea\u30aa\u30fc\u30ac\u30cb\u30c3\u30af\u30b3\u30c3\u30c8\u30f3"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "products"
+      column: "is_digital"
+      type: "BOOLEAN"
+      auto_detected_values: ["False", "True"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "returns"
+      column: "reason_cd"
+      type: "VARCHAR"
+      auto_detected_values: ["COM", "DEF", "NAD", "WI"]  # [自動生成: 確認済み]
+      # コメント: 返品理由: DEF=defective, WI=wrong_item, NAD=not_as_described, COM=change_of_mind, DIT=damaged_in_transit
+      label_mapping: "確認済み（コメントより）"  # [自動生成: 確認済み] コメントあり
+
+    - table: "returns"
+      column: "ret_status"
+      type: "SMALLINT"
+      auto_detected_values: ["3", "4"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "reviews"
+      column: "rating"
+      type: "SMALLINT"
+      auto_detected_values: ["1", "3", "4", "5"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "reviews"
+      column: "comment"
+      type: "VARCHAR"
+      auto_detected_values: ["2\u500b\u76ee\u8cfc\u5165\u3002\u3084\u306f\u308a\u3053\u308c\u304c\u4e00\u756a", "\u307e\u305f\u8cfc\u5165\u3057\u307e\u3057\u305f", "\u30b3\u30fc\u30d2\u30fc\u304c\u672c\u5f53\u306b\u304a\u3044\u3057\u3044", "\u30bf\u30a4\u30d4\u30f3\u30b0\u304c\u6c17\u6301\u3061\u3044\u3044\uff01", "\u5024\u6bb5\u306e\u5272\u306b\u306f\u666e\u901a\u304b\u306a", "\u521d\u671f\u4e0d\u826f\u3042\u308a\u3002\u4ea4\u63db\u3057\u3066\u3082\u3089\u3044\u307e\u3057\u305f", "\u7d20\u6750\u304c\u826f\u304f\u3066\u7740\u5fc3\u5730\u3044\u3044\u3067\u3059", "\u8efd\u304f\u3066\u4e08\u592b\u3002\u767b\u5c71\u3067\u5927\u6d3b\u8e8d", "\u97f3\u8cea\u6700\u9ad8\uff01\u30ce\u30a4\u30ad\u30e3\u30f3\u3082\u512a\u79c0\u3067\u3059"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "reviews"
+      column: "mod_status"
+      type: "SMALLINT"
+      auto_detected_values: ["0", "1"]  # [自動生成: 確認済み]
+      # コメント: モデレーションステータス: 0=pending, 1=approved, 2=rejected
+      label_mapping: "確認済み（コメントより）"  # [自動生成: 確認済み] コメントあり
+
+    - table: "shipments"
+      column: "tracking_no"
+      type: "VARCHAR"
+      auto_detected_values: ["JP-004-2024", "SGW-002-2024", "SGW-025-2025", "YMT-001-2024", "YMT-003-2024", "YMT-005-2024", "YMT-020-2024", "YMT-028-2025"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "shipments"
+      column: "shp_status"
+      type: "SMALLINT"
+      auto_detected_values: ["2", "3"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "shipments"
+      column: "dt"
+      type: "VARCHAR"
+      auto_detected_values: ["20240116", "20240121", "20240211", "20240215", "20240306", "20241021", "20250107", "20250202"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "staff"
+      column: "staff_name"
+      type: "VARCHAR"
+      auto_detected_values: ["\u4e2d\u6751 \u30de\u30cd", "\u52a0\u85e4 CS\u62c5\u5f53", "\u5c71\u7530 \u7ba1\u7406\u8005", "\u9234\u6728 \u7269\u6d41"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "staff"
+      column: "dept"
+      type: "VARCHAR"
+      auto_detected_values: ["\u30ab\u30b9\u30bf\u30de\u30fcCS", "\u30b7\u30b9\u30c6\u30e0", "\u7269\u6d41"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "staff"
+      column: "role_cd"
+      type: "SMALLINT"
+      auto_detected_values: ["1", "2", "3", "99"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "warehouses"
+      column: "warehouse_name"
+      type: "VARCHAR"
+      auto_detected_values: ["\u4ed9\u53f0DC", "\u5927\u962aDC", "\u6771\u4eacDC", "\u6d77\u5916\u5009\u5eab"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "warehouses"
+      column: "region_cd"
+      type: "VARCHAR"
+      auto_detected_values: ["JP-EAST", "JP-NORTH", "JP-WEST", "OVERSEAS"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+    - table: "warehouses"
+      column: "address"
+      type: "VARCHAR"
+      auto_detected_values: ["Singapore", "\u5927\u962a\u5e9c\u6442\u6d25\u5e02", "\u5bae\u57ce\u770c\u4ed9\u53f0\u5e02", "\u6771\u4eac\u90fd\u6c5f\u6771\u533a"]  # [自動生成: 確認済み]
+      # コメントなし。意味を記入してください
+      label_mapping: "[要記入]"  # [要記入] ← コード値の意味が不明
+
+# ----------------------------------------------------------
+# セクション 6: ビジネス指標定義（全て [要記入]）
+# ----------------------------------------------------------
+business_metrics:
+  - name: "売上（Revenue）"
+    sql_definition: "[要記入]"
+    notes: ""
+  - name: "アクティブ顧客"
+    sql_definition: "[要記入]"
+    notes: ""
+  - name: "[要記入]"
+    sql_definition: "[要記入]"
+    notes: ""
+
+# ----------------------------------------------------------
+# セクション 7: 同義語・用語マッピング
+# ----------------------------------------------------------
+synonyms:
+  # [自動生成: 要確認] テーブル名から推定
+  - user_term: "[要記入]"
+    maps_to: "[要記入]"
+
+# ----------------------------------------------------------
+# セクション 8: 日付・カレンダールール
+# ----------------------------------------------------------
+calendar_rules:
+  fiscal_year_start_month: "[要記入]"   # 例: 4（4月始まり）
+  week_start_day: "[要記入]"
+  relative_date_terms:
+    "直近 / 最近": "[要記入]"   # 例: 過去7日間
+    "先月": "[要記入]"
+    "今月": "[要記入]"
+
+# ----------------------------------------------------------
+# セクション 9: データ品質の既知の問題
+# ----------------------------------------------------------
+data_quality_notes:
+  - "[要記入]"
+
+# ----------------------------------------------------------
+# セクション 10: 代表的な質問例
+# ----------------------------------------------------------
+example_questions:
+  - question: "[要記入]"
+    source: "human"
+  - question: "[要記入]"
+    source: "human"
